@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "homebridge.fullname" . }}
+  labels:
+    {{- include "homebridge.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "homebridge.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "homebridge.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8581
+              protocol: TCP
+            - name: hap
+              containerPort: 51826
+              protocol: TCP
+          env:
+            - name: PGID
+              value: "{{ .Values.env.pgid }}"
+            - name: PUID
+              value: "{{ .Values.env.puid }}"
+            - name: HOMEBRIDGE_CONFIG_UI
+              value: "{{ .Values.env.homebridge_config_ui }}"
+            - name: HOMEBRIDGE_CONFIG_UI_PORT
+              value: "{{ .Values.env.homebridge_config_ui_port }}"
+          volumeMounts:
+            - name: config-volume
+              mountPath: /homebridge
+      volumes:
+        - name: config-volume
+          persistentVolumeClaim:
+            claimName: {{ include "homebridge.fullname" . }}

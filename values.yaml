@@ -1,0 +1,37 @@
+# Default values for homebridge.
+
+image:
+  repository: homebridge/homebridge
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "latest"
+
+service:
+  # LoadBalancer allows Rancher Desktop to expose ports to your Mac
+  type: LoadBalancer 
+  httpPort: 8581
+  hapPort: 51826
+
+persistence:
+  enabled: true
+  storageClass: "" # Uses default storage class (local-path in Rancher)
+  accessMode: ReadWriteOnce
+  size: 1Gi
+
+env:
+  pgid: 1000
+  puid: 1000
+  homebridge_config_ui: "1"
+  homebridge_config_ui_port: "8581"
+
+autoscaling:
+  enabled: false
+
+httpRoute:
+  enabled: false
+
+ingress:
+  enabled: false
+
+serviceAccount:
+  enabled: false
